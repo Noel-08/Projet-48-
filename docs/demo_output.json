@@ -1,0 +1,131 @@
+{
+  "ticket": {
+    "title": "Crash when request header is empty",
+    "description": "parse_headers() raises TypeError: NoneType object is not iterable when the request has no headers.",
+    "project": null,
+    "target_path": "examples/demo_project"
+  },
+  "analysis": {
+    "files": [],
+    "functions": [
+      "parse_headers"
+    ],
+    "error_types": [
+      "none_guard",
+      "type_error"
+    ],
+    "keywords": [
+      "request",
+      "header",
+      "empty",
+      "parse_headers",
+      "raises",
+      "typeerror",
+      "nonetype",
+      "object",
+      "iterable",
+      "has",
+      "headers"
+    ]
+  },
+  "locations": [
+    {
+      "file": "mini_request.py",
+      "function": "parse_headers",
+      "score": 1.0,
+      "rationale": "recouvrement=0.18; historique=0.00"
+    },
+    {
+      "file": "test_mini_request.py",
+      "function": null,
+      "score": 0.15,
+      "rationale": "recouvrement=0.03; historique=0.00"
+    }
+  ],
+  "similar_bugs": [
+    {
+      "id": "ansible_5",
+      "project": "ansible",
+      "score": 0.1345,
+      "changed_files": [
+        "lib/ansible/module_utils/common/validation.py",
+        "test/units/module_utils/common/validation/test_check_mutually_exclusive.py"
+      ],
+      "patch_excerpt": "diff --git a/lib/ansible/module_utils/common/validation.py b/lib/ansible/module_utils/common/validation.py\nindex 4c29c8b234..fc13f4d0aa 100644\n--- a/lib/ansible/module_utils/common/validation.py\n+++ b/lib/ansible/module_utils/common/validation.py\n@@ -189,7 +189,7 @@ def check_required_arguments(argument_spec, module_parameters):\n             missing.append(k)\n \n     if missing:\n-        msg = \"missing required arguments: %s\" % \", \".join(missing)\n+        msg = \"missing required arguments: %s\" % \", \".join(sorted(missing))\n         raise TypeError(to_native(msg))\n \n     return missing\ndiff --git"
+    },
+    {
+      "id": "pandas_109",
+      "project": "pandas",
+      "score": 0.0688,
+      "changed_files": [
+        "pandas/core/arrays/categorical.py"
+      ],
+      "patch_excerpt": "diff --git a/pandas/core/arrays/categorical.py b/pandas/core/arrays/categorical.py\nindex 71fe94482..6b422adef 100644\n--- a/pandas/core/arrays/categorical.py\n+++ b/pandas/core/arrays/categorical.py\n@@ -2115,6 +2115,10 @@ class Categorical(ExtensionArray, PandasObject):\n \n         Only ordered `Categoricals` have a minimum!\n \n+        .. versionchanged:: 1.0.0\n+\n+           Returns an NA value on empty arrays\n+\n         Raises\n         ------\n         TypeError\n@@ -2125,6 +2129,10 @@ class Categorical(ExtensionArray, PandasObject):\n         min : the minimum of this `Categorical`\n         \"\"\"\n  "
+    },
+    {
+      "id": "tqdm_5",
+      "project": "tqdm",
+      "score": 0.0647,
+      "changed_files": [
+        "tqdm/_tqdm.py"
+      ],
+      "patch_excerpt": "diff --git a/tqdm/_tqdm.py b/tqdm/_tqdm.py\nindex f0261da..2ab2854 100755\n--- a/tqdm/_tqdm.py\n+++ b/tqdm/_tqdm.py\n@@ -748,12 +748,19 @@ class tqdm(Comparable):\n         if disable is None and hasattr(file, \"isatty\") and not file.isatty():\n             disable = True\n \n+        if total is None and iterable is not None:\n+            try:\n+                total = len(iterable)\n+            except (TypeError, AttributeError):\n+                total = None\n+\n         if disable:\n             self.iterable = iterable\n             self.disable = disable\n             self.pos = self._get_free_pos(self"
+    },
+    {
+      "id": "scrapy_36",
+      "project": "scrapy",
+      "score": 0.0605,
+      "changed_files": [
+        "scrapy/utils/misc.py"
+      ],
+      "patch_excerpt": "diff --git a/scrapy/utils/misc.py b/scrapy/utils/misc.py\nindex 52cfba20..ab7cf9de 100644\n--- a/scrapy/utils/misc.py\n+++ b/scrapy/utils/misc.py\n@@ -137,17 +137,26 @@ def create_instance(objcls, settings, crawler, *args, **kwargs):\n     ``*args`` and ``**kwargs`` are forwarded to the constructors.\n \n     Raises ``ValueError`` if both ``settings`` and ``crawler`` are ``None``.\n+\n+    Raises ``TypeError`` if the resulting instance is ``None`` (e.g. if an\n+    extension has not been implemented correctly).\n     \"\"\"\n     if settings is None:\n         if crawler is None:\n             raise ValueError"
+    },
+    {
+      "id": "scrapy_10",
+      "project": "scrapy",
+      "score": 0.053,
+      "changed_files": [
+        "scrapy/downloadermiddlewares/redirect.py"
+      ],
+      "patch_excerpt": "diff --git a/scrapy/downloadermiddlewares/redirect.py b/scrapy/downloadermiddlewares/redirect.py\nindex 4ed7e4c2..db276eef 100644\n--- a/scrapy/downloadermiddlewares/redirect.py\n+++ b/scrapy/downloadermiddlewares/redirect.py\n@@ -1,9 +1,10 @@\n import logging\n from six.moves.urllib.parse import urljoin\n \n+from w3lib.url import safe_url_string\n+\n from scrapy.http import HtmlResponse\n from scrapy.utils.response import get_meta_refresh\n-from scrapy.utils.python import to_native_str\n from scrapy.exceptions import IgnoreRequest, NotConfigured\n \n logger = logging.getLogger(__name__)\n@@ -65,8 +66,7 @@ cl"
+    }
+  ],
+  "iterations": [
+    {
+      "index": 1,
+      "patch": {
+        "diff": "--- a/mini_request.py\n+++ b/mini_request.py\n@@ -7,6 +7,8 @@\n \n def parse_headers(raw_headers):\n     \"\"\"Transforme une liste de lignes 'Clé: Valeur' en dict.\"\"\"\n+    if not raw_headers:\n+        return {}\n     headers = {}\n     for line in raw_headers:\n         key, _, value = line.partition(\":\")\n",
+        "strategy": "rule_based",
+        "source_bug_id": null,
+        "rationale": "Garde contre raw_headers None/vide dans parse_headers()"
+      },
+      "test_result": {
+        "status": "success",
+        "passed": 4,
+        "failed": 0,
+        "failures": [],
+        "regressions": [],
+        "fixed": [
+          "test_mini_request::test_content_length_no_headers",
+          "test_mini_request::test_parse_headers_none_input"
+        ],
+        "duration_s": 0.53,
+        "output": "\u001b[32m.\u001b[0m\u001b[32m.\u001b[0m\u001b[32m.\u001b[0m\u001b[32m.\u001b[0m\u001b[32m                                                                     [100%]\u001b[0m\n\u001b[32m\u001b[32m\u001b[1m4 passed\u001b[0m\u001b[32m in 0.02s\u001b[0m\u001b[0m\n"
+      },
+      "critic": {
+        "accept": true,
+        "status": "success",
+        "feedback": "Tous les tests passent (4 OK, 2 corrigé(s), aucune régression)."
+      }
+    }
+  ],
+  "final_patch": {
+    "diff": "--- a/mini_request.py\n+++ b/mini_request.py\n@@ -7,6 +7,8 @@\n \n def parse_headers(raw_headers):\n     \"\"\"Transforme une liste de lignes 'Clé: Valeur' en dict.\"\"\"\n+    if not raw_headers:\n+        return {}\n     headers = {}\n     for line in raw_headers:\n         key, _, value = line.partition(\":\")\n",
+    "strategy": "rule_based",
+    "source_bug_id": null,
+    "rationale": "Garde contre raw_headers None/vide dans parse_headers()"
+  },
+  "confidence": 0.73,
+  "summary": "Patch validé par les tests en 1 itération(s) (4 tests passés, 2 corrigé(s), 0 régression(s)).",
+  "created_at": "2026-07-16T23:56:54.051919+00:00"
+}

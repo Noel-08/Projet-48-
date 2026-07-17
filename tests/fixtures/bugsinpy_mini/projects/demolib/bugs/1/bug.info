@@ -1,0 +1,5 @@
+python_version="3.9.0"
+pythonpath="demolib/"
+buggy_commit_id="aaaaaaa1111"
+fixed_commit_id="bbbbbbb2222"
+test_file="demolib/tests/test_request.py"

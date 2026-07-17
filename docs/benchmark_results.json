@@ -1,0 +1,9 @@
+{
+  "index": "data/index",
+  "bugs_evalués": 500,
+  "k": 5,
+  "top1_fichier": 0.64,
+  "top5_fichier": 0.754,
+  "temps_moyen_requête_s": 0.0096,
+  "temps_total_s": 4.81
+}

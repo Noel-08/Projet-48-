@@ -1,0 +1,13 @@
+diff --git a/demolib/request.py b/demolib/request.py
+index 1111111..2222222 100644
+--- a/demolib/request.py
++++ b/demolib/request.py
+@@ -8,6 +8,8 @@
+ def parse_headers(raw_headers):
+     """Parse les en-têtes de la requête."""
+     headers = {}
++    if not raw_headers:
++        return {}
+     for line in raw_headers:
+         key, _, value = line.partition(":")
+         headers[key.strip()] = value.strip()

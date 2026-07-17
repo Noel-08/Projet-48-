@@ -1,0 +1,10 @@
+diff --git a/demolib/stats.py b/demolib/stats.py
+index 3333333..4444444 100644
+--- a/demolib/stats.py
++++ b/demolib/stats.py
+@@ -3,7 +3,7 @@
+ def average(values):
+     """Moyenne arithmétique."""
+     total = sum(values)
+-    return total / len(values)
++    return total / len(values) if values else 0

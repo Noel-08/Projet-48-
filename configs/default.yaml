@@ -1,0 +1,23 @@
+# Configuration par défaut de PatchPilot AI
+data_dir: data
+index_dir: data/index
+
+# Embedder : "auto" | "sentence-transformers" | "tfidf"
+# auto = sentence-transformers si le modèle est disponible localement, sinon TF-IDF
+embedder: auto
+model_name: sentence-transformers/all-MiniLM-L6-v2
+
+retrieval:
+  top_k: 5
+
+agent:
+  max_iterations: 3
+
+sandbox:
+  test_timeout_s: 120
+
+# Backend LLM optionnel (API compatible OpenAI). Laisser vide = mode 100 % local.
+llm:
+  base_url: ""        # ex. https://api.openai.com/v1
+  api_key: ""         # ou variable d'environnement PATCHPILOT_API_KEY
+  model: gpt-4o-mini

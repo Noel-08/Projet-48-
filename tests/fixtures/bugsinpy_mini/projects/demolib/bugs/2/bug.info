@@ -1,0 +1,5 @@
+python_version="3.9.0"
+pythonpath="demolib/"
+buggy_commit_id="ccccccc3333"
+fixed_commit_id="ddddddd4444"
+test_file="demolib/tests/test_stats.py"

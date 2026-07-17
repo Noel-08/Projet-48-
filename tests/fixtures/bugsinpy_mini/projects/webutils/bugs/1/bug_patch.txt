@@ -1,0 +1,9 @@
+diff --git a/webutils/config.py b/webutils/config.py
+index 5555555..6666666 100644
+--- a/webutils/config.py
++++ b/webutils/config.py
+@@ -5,7 +5,7 @@
+ def get_timeout(config):
+     """Retourne le timeout configuré."""
+-    return config["timeout"]
++    return config.get("timeout", 30)
